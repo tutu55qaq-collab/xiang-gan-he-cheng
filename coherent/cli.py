@@ -12,7 +12,7 @@ from .acquisition import Acquisition
 from .calibration import Coordinates, calibrate
 from .controller import run_loop
 from .diagnostic import diagnose, select_guard
-from .hardware import ArtDevice
+from .hardware import hardware_device
 from .simulator import SimDevice
 
 
@@ -107,7 +107,7 @@ def execute(args, initial=None, compatibility=None):
     device = (
         SimDevice(args.sample_rate, channels, args.seed, args.sampling)
         if args.sim
-        else ArtDevice(args.sample_rate, channels, args.sampling, guard + args.window)
+        else hardware_device(args.sample_rate, channels, args.sampling, guard + args.window)
     )
     history = None
     try:

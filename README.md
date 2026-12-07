@@ -2,7 +2,11 @@
 
 用实验室原有的 ArtDAQ 采集卡、输出卡、光电探测器和 PZT 做相干合束。第一步可以直接运行免标定控制，观察新算法在原光路上的表现。有条件安排电压扫描时，再使用独立标定程序，把控制量从伏特换成弧度。两条路径使用相同的采样、记录和状态切换逻辑。
 
-## 在原实验电脑上开始
+## 下载后直接运行（Windows x64）
+
+下载便携 ZIP，完整解压后双击 **启动.cmd**。选 **1** 跑离线演示，选 **2** 在原实验电脑上运行免标定自适应 SPGD。包内已包含 Python、NumPy、绘图依赖和中文说明。实机模式直接调用原实验电脑已安装的 64 位 ArtDAQ 驱动，无需另装 Python 封装。结果保存在解压目录的 `runs` 下。[下载 Windows 便携版](https://github.com/tutu55qaq-collab/xiang-gan-he-cheng/releases/download/v1.0.0/Coherent-SPGD-v1.0.0-Windows-x64.zip)
+
+## 从源码在原实验电脑上开始
 
 使用原实验程序所用的 Windows Python 环境，在包含 `spgd_9310_scintillation_index.py` 的**新版仓库目录**运行：
 

@@ -6,5 +6,6 @@
 !/coherent/
 !/tests/
 !/docs/
+!/portable/
 __pycache__/
 *.pyc

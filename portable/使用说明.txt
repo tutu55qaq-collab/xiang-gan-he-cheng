@@ -1,0 +1,17 @@
+相干合成 · Windows x64 便携版
+
+1. 将 ZIP 完整解压到一个可以写入的文件夹。
+2. 双击“启动.cmd”。选择 1 即可离线仿真；选择 2 在原实验电脑上直接运行免标定 SPGD。
+3. 运行结束后打开同目录的 runs 文件夹，可看曲线图、逐轮数据和运行摘要。
+
+压缩包内含 Python、计算与绘图依赖。实机模式使用实验电脑已安装的 64 位原厂 ArtDAQ 驱动和原接线，默认反馈为 Dev1/ai0，输出为 Dev2/ao0:9，十路命令范围为 ±8 V。实机退出时尝试将十路置零。普通电脑可直接使用仿真模式。
+
+在 PowerShell 中也可以带参数启动。示例：
+
+  .\启动.cmd run --sim --iterations 100
+  .\启动.cmd run --iterations 3000
+  .\启动.cmd diagnose --active 0 --guard 40 --window 12
+  .\启动.cmd calibrate --out calibration-runs
+  .\启动.cmd run --calibration "D:\实验记录\calibration.json"
+
+最后一条命令的路径请换成自己的标定文件。README.md 和 docs 文件夹中的文档解释了参数、记录字段和故障排查。文档中以“python spgd_9310_scintillation_index.py”开头的命令，在便携版中可换成“.\启动.cmd”。
