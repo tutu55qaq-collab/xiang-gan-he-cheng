@@ -1,0 +1,10 @@
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/spgd_9310_scintillation_index.py
+!/coherent/
+!/tests/
+!/docs/
+__pycache__/
+*.pyc
