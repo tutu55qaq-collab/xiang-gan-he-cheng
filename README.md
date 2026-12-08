@@ -4,7 +4,7 @@
 
 ## 下载后直接运行（Windows x64）
 
-下载便携 ZIP，完整解压后双击 **启动.cmd**。选 **1** 跑离线演示，选 **2** 在原实验电脑上运行免标定自适应 SPGD。包内已包含 Python、NumPy、绘图依赖和中文说明。实机模式直接调用原实验电脑已安装的 64 位 ArtDAQ 驱动，无需另装 Python 封装。结果保存在解压目录的 `runs` 下。[下载 Windows 便携版](https://github.com/tutu55qaq-collab/xiang-gan-he-cheng/releases/download/v1.0.0/Coherent-SPGD-v1.0.0-Windows-x64.zip)
+下载便携 ZIP，完整解压后双击 **启动.cmd**。选 **1** 跑离线演示，选 **2** 在原实验电脑上运行免标定自适应 SPGD。包内已包含 Python、NumPy、绘图依赖和中文说明。实机模式直接调用原实验电脑已安装的 64 位 ArtDAQ 驱动，无需另装 Python 封装。结果保存在解压目录的 `runs` 下。[下载 Windows 便携版](https://github.com/tutu55qaq-collab/xiang-gan-he-cheng/releases/download/v1.1.0/Coherent-SPGD-v1.1.0-Windows-x64.zip)
 
 ## 从源码在原实验电脑上开始
 
@@ -44,7 +44,7 @@ python spgd_9310_scintillation_index.py run --calibration "$($profile.FullName)"
 
 原程序以每秒 240000 点连续采样，一轮正、负扰动各消耗 100 点，仅这项开销就把速率限制在 1200 轮/秒。新版允许更改窗口，并在每次 AO 写入返回后，通过采样计数排除缓冲区中已有的数据。计数器自检失败时，默认模式会改用写完 AO 才启动的有限采集。
 
-**新版有机会突破这条点数上限，实际速率由实验决定。** 为方便首次比较，直接启动仍使用 80 个建立期点加 20 个平均点。试短窗口用上表的诊断或自动选择命令。缩短窗口后，先确认 PD 确实响应了当前命令，再看日志里的实测速率和慢周期耗时。软件仍通过两个独立设备工作，没有增设硬件同步线。仿真的主机执行速率不能换算成实机迭代率或光学补偿带宽。
+直接运行时，SPGD 默认目标是 **1500 轮/秒**（周期约 667 微秒），ADC 采样率为 240 kSa/s。每次探测等待 40 点，再平均 20 点，为软件操作及中心测量留出时间。每轮提前完成会等到目标周期，超时会按实际速度继续。可用 `--target-hz 0` 取消限速，或用 `--target-hz 1200` 改变目标。窗口是否适合实际 PZT 可用 `diagnose` 或 `--auto-window` 验证。运行后在 `run.json` 查看 `target_hz` 和实测的 `summary.host_iterations_per_s`，再用中心功率曲线检查锁相质量。
 
 ## 结果在哪里
 

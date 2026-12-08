@@ -1,5 +1,6 @@
 import argparse
 import json
+import math
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -24,6 +25,7 @@ def parser():
     p.add_argument("--calibration", type=Path, help="独立标定得到的 calibration.json")
     p.add_argument("--iterations", type=int, default=20000)
     p.add_argument("--sample-rate", type=int, default=240000)
+    p.add_argument("--target-hz", type=float, help="闭环目标轮数/秒，默认 1500；0 表示不限速")
     p.add_argument("--guard", type=int, help="每个命令之后丢弃的建立期样本数")
     p.add_argument("--auto-window", action="store_true", help="启动前自动对各有效 AO 试验采样窗口")
     p.add_argument("--window", type=int, default=20, help="每通道用于平均的点数")
@@ -45,7 +47,13 @@ def execute(args, initial=None, compatibility=None):
         raise ValueError("active must contain unique AO indices in 0..9")
     if not 0 < args.limit <= 8 or args.iterations < 1 or args.center_every < 1:
         raise ValueError("incorrect limit, iterations or center-every")
-    guard = args.guard if args.guard is not None else (480 if args.action == "calibrate" else 80)
+    target_hz = args.target_hz
+    if args.action == "run" and target_hz is None:
+        target_hz = 1500.0
+    if target_hz is not None and (args.action != "run" or not math.isfinite(target_hz) or target_hz < 0):
+        raise ValueError("--target-hz must be finite and nonnegative and is only available with run")
+    default_guard = {"run": 40, "calibrate": 480, "diagnose": 80}
+    guard = args.guard if args.guard is not None else default_guard[args.action]
     if args.window < 1 or guard < 0 or guard + args.window > args.sample_rate:
         raise ValueError("invalid sample window")
     if args.disturb_at is not None and (
@@ -84,6 +92,7 @@ def execute(args, initial=None, compatibility=None):
     metadata = dict(
         vars(args),
         guard=guard,
+        target_hz=target_hz,
         source=source,
         coordinate="radians" if profile else "volts",
         active_channels=active,
@@ -125,6 +134,7 @@ def execute(args, initial=None, compatibility=None):
             elif args.action == "diagnose":
                 summary = diagnose(acq, active[0], path, args.step_volts)
             else:
+                print(f"SPGD 目标 {target_hz:g} Hz（0 表示不限速），ADC {args.sample_rate} 点/秒")
                 history, summary = run_loop(
                     acq,
                     coords,
@@ -135,6 +145,7 @@ def execute(args, initial=None, compatibility=None):
                     args.disturb_at,
                     initial,
                     settings,
+                    target_hz=target_hz,
                 )
             elapsed = perf_counter() - start
             if args.action == "run":

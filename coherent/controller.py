@@ -2,7 +2,7 @@
 
 import csv
 from collections import deque
-from time import perf_counter_ns
+from time import perf_counter_ns, sleep
 
 import numpy as np
 
@@ -57,8 +57,30 @@ class Strategy:
         }[self.name]
 
 
+def finish_period(start_ns, period_ns):
+    """Pace from this iteration's real start. Late cycles never trigger catch-up bursts."""
+    now = perf_counter_ns()
+    remaining = start_ns + period_ns - now
+    # A sub-millisecond Windows sleep can outlast the entire 1.5 kHz period.
+    if remaining > 2_000_000:
+        sleep((remaining - 1_000_000) / 1e9)
+    while now < start_ns + period_ns:
+        now = perf_counter_ns()
+    return now
+
+
 def run_loop(
-    acq, coords, iterations, path, seed, interval, disturb_at=None, initial=None, capture_settings=None
+    acq,
+    coords,
+    iterations,
+    path,
+    seed,
+    interval,
+    disturb_at=None,
+    initial=None,
+    capture_settings=None,
+    *,
+    target_hz=0.0,
 ):
     center = np.zeros(len(coords.active)) if initial is None else np.asarray(initial, dtype=float).copy()
     if (
@@ -104,6 +126,7 @@ def run_loop(
     )
     probes, centers, transitions = [], [], [(0, "capture")]
     cycle_us = np.empty(iterations)
+    period_ns = round(1e9 / target_hz) if target_hz else 0
 
     def settle_wrap(v):
         old_guard = acq.guard
@@ -182,7 +205,7 @@ def run_loop(
                 ]
             )
             probes.append(m)
-            cycle_us[step] = (perf_counter_ns() - loop_start) / 1000
+            cycle_us[step] = (finish_period(loop_start, period_ns) - loop_start) / 1000
     tail = np.asarray(centers[len(centers) // 2 :])
     mean = float(tail.mean())
     summary = dict(

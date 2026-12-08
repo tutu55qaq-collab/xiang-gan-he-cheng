@@ -6,7 +6,7 @@ from coherent.cli import main
 def choose():
     print("相干合成  |  Windows 64 位便携版")
     print("1  离线仿真（演示相位突变后重新捕获，不访问硬件）")
-    print("2  实机运行免标定自适应 SPGD")
+    print("2  实机运行免标定自适应 SPGD（目标 1.5 kHz）")
     print("3  实机独立标定（默认十路，每路在 ±8 V 内扫描）")
     print("4  实机加载已有标定文件，运行相位域 SPGD")
     print("5  实机自动试验采样窗口并运行")

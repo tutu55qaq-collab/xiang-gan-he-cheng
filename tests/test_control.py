@@ -3,17 +3,32 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
 from coherent.acquisition import Acquisition
 from coherent.calibration import Coordinates, calibrate, fit_fringe
-from coherent.controller import Strategy, run_loop
+from coherent.controller import Strategy, finish_period, run_loop
 from coherent.diagnostic import diagnose, select_guard
 from coherent.simulator import SimDevice
 
 
 class Suite(unittest.TestCase):
+    def test_pacing_waits_for_early_cycle_but_never_delays_an_overrun(self):
+        with (
+            patch("coherent.controller.perf_counter_ns", side_effect=[100_000, 666_667]),
+            patch("coherent.controller.sleep") as sleep,
+        ):
+            self.assertEqual(finish_period(0, 666_667), 666_667)
+            sleep.assert_not_called()
+        with (
+            patch("coherent.controller.perf_counter_ns", return_value=800_000),
+            patch("coherent.controller.sleep") as sleep,
+        ):
+            self.assertEqual(finish_period(0, 666_667), 800_000)
+            sleep.assert_not_called()
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
